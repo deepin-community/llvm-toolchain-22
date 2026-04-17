@@ -1,0 +1,16 @@
+Index: llvm-toolchain-22-22.1.3/llvm/lib/ExecutionEngine/Orc/TargetProcess/LibraryScanner.cpp
+===================================================================
+--- llvm-toolchain-22-22.1.3.orig/llvm/lib/ExecutionEngine/Orc/TargetProcess/LibraryScanner.cpp
++++ llvm-toolchain-22-22.1.3/llvm/lib/ExecutionEngine/Orc/TargetProcess/LibraryScanner.cpp
+@@ -440,7 +440,10 @@ std::optional<std::string> PathResolver:
+ 
+   // If result not in cache - call system function and cache result
+   SmallString<128> Buf;
+-  if (!sys::fs::readlink(Path, Buf)) {
++  char TmpBuf[PATH_MAX];
++  ssize_t Len = ::readlink(std::string(Path).c_str(), TmpBuf, sizeof(TmpBuf));
++  if (Len > 0) {
++    Buf.assign(TmpBuf, TmpBuf + Len);
+     std::string s(Buf.str());
+     LibPathCache->insert_link(Path, s);
+     return s;
